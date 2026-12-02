@@ -11,11 +11,14 @@ import { logger } from '../config/logger.js';
  */
 const pool = new Pool({
     connectionString: env.DB_URL,
-    ssl: {
-        // Neon requires SSL. Node.js automatically recognizes Let's Encrypt
-        // certificates, so you don't need to pass a .pem file.
-        require: true
-    }
+    ssl:
+        env.NODE_ENV === 'test'
+            ? false
+            : {
+                  // Neon requires SSL. Node.js automatically recognizes Let's Encrypt
+                  // certificates, so you don't need to pass a .pem file.
+                  require: true
+              }
 });
 
 // Handle unexpected errors on idle clients

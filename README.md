@@ -84,6 +84,66 @@ _Entity-Relationship Diagram showing the database structure and relationships._
 | **Employee**    | Edit vehicles, moderate reviews, manage service requests, view inquiries. |
 | **Customer**    | Browse vehicles, leave reviews, submit requests, manage favorites.        |
 
+## 🧪 QA and Testing
+
+The project uses Vitest for unit and browser-component tests, Playwright for
+end-to-end browser tests, Zod for API response contracts, and k6 for
+performance checks. Tests run against an isolated PostgreSQL database; never
+use production credentials or data for test runs.
+
+### Local test commands
+
+```bash
+pnpm install
+pnpm test
+pnpm test:unit
+pnpm test:component
+pnpm test:integration
+pnpm test:coverage
+pnpm typecheck
+pnpm lint
+```
+
+Integration tests need the app running with `NODE_ENV=test`, a dedicated
+`TEST_DB_URL`, a `SESSION_SECRET` of at least 32 characters, and
+`TEST_BASE_URL` pointing at it. `TEST_DB_URL` is required in test mode and
+overrides `DB_URL`; this avoids accidentally using the development database.
+E2E tests need the same test-only environment. The fixture script initializes
+the database and creates a random test customer:
+
+PowerShell example for a local PostgreSQL test database:
+
+```powershell
+$env:NODE_ENV = 'test'
+$env:PORT = '3333'
+$env:DB_URL = 'postgresql://postgres:postgres@localhost:5432/dealership_test'
+$env:TEST_DB_URL = 'postgresql://postgres:postgres@localhost:5432/dealership_test'
+$env:SESSION_SECRET = 'local-test-session-secret-change-123456'
+```
+
+```bash
+pnpm test:seed:e2e
+pnpm test:e2e
+```
+
+The generated credentials are test-only. Locally, the fixture command writes
+them to the ignored `.env.e2e.local`, which Playwright loads automatically. In
+GitHub Actions it passes them through step outputs. Do not use a production
+database or account for these tests.
+
+### Performance
+
+Install k6 separately and target an authorized test/staging environment:
+
+```bash
+winget install k6
+pnpm test:load -- -e BASE_URL=https://staging.example.com
+```
+
+The GitHub Actions workflow runs lint, incremental typechecking, unit,
+component, integration, and sharded Playwright tests. It uses ephemeral
+PostgreSQL services and uploads coverage and browser reports as artifacts.
+
 ## 🚀 Installation & Setup
 
 ### Prerequisites

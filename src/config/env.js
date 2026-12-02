@@ -12,6 +12,7 @@ const envSchema = z
         NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
         PORT: z.string().transform(Number).default('3000'),
         DB_URL: z.string().url(),
+        TEST_DB_URL: z.string().url().optional(),
         SESSION_SECRET: z.string().min(32, 'Session secret must be at least 32 characters long'),
         OAUTH_CALLBACK_BASE_URL: z.string().url().default('http://localhost:3000'),
         GOOGLE_CLIENT_ID: optionalOAuthCredential,
@@ -24,6 +25,14 @@ const envSchema = z
             .transform((val) => val === 'true')
     })
     .superRefine((values, context) => {
+        if (values.NODE_ENV === 'test' && !values.TEST_DB_URL) {
+            context.addIssue({
+                code: 'custom',
+                path: ['TEST_DB_URL'],
+                message: 'TEST_DB_URL is required when NODE_ENV is test'
+            });
+        }
+
         for (const provider of ['GOOGLE', 'GITHUB']) {
             const clientId = values[`${provider}_CLIENT_ID`];
             const clientSecret = values[`${provider}_CLIENT_SECRET`];
@@ -65,4 +74,10 @@ if (!parsed.success) {
     process.exit(1);
 }
 
-export const env = parsed.data;
+export const env = {
+    ...parsed.data,
+    DB_URL:
+        parsed.data.NODE_ENV === 'test'
+            ? (parsed.data.TEST_DB_URL ?? parsed.data.DB_URL)
+            : parsed.data.DB_URL
+};

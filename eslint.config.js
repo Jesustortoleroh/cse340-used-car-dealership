@@ -26,6 +26,14 @@ export default [
     },
     {
         // Ignorar carpetas
-        ignores: ['node_modules/', 'public/js/**/*.js', 'dist/']
+        ignores: [
+            'node_modules/',
+            'public/js/**/*.js',
+            'dist/',
+            'coverage/',
+            'playwright-report/',
+            'test-results/',
+            'blob-report/'
+        ]
     }
 ];

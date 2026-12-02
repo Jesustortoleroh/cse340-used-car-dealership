@@ -10,7 +10,17 @@
     "scripts": {
         "dev": "nodemon --env-file=.env server.js",
         "start": "node server.js",
-        "test": "node --test",
+        "test": "vitest run tests/unit tests/component",
+        "test:unit": "vitest run tests/unit",
+        "test:component": "vitest run tests/component",
+        "test:integration": "vitest run tests/integration",
+        "test:coverage:unit": "vitest run tests/unit --coverage",
+        "test:coverage:component": "vitest run tests/component --coverage",
+        "test:coverage": "vitest run tests/unit tests/component --coverage",
+        "test:seed:e2e": "node tests/fixtures/seedE2EUser.js",
+        "test:e2e": "playwright test",
+        "test:load": "k6 run performance/vehicles.js",
+        "typecheck": "tsc --noEmit",
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
         "format": "prettier --write ."
@@ -50,12 +60,20 @@
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
+        "@playwright/test": "^1.65.2",
+        "@testing-library/dom": "^10.4.2",
+        "@testing-library/jest-dom": "^6.9.1",
+        "@types/node": "^22.20.7",
+        "@vitest/coverage-v8": "^3.2.7",
         "eslint": "^10.15.0",
         "eslint-config-prettier": "^10.1.8",
         "globals": "^17.14.0",
+        "jsdom": "^26.1.0",
         "nodemon": "^3.1.11",
         "pino-pretty": "^13.2.0",
         "prettier": "^3.10.1",
+        "typescript": "^7.0.2",
+        "vitest": "^3.2.7",
         "ws": "^8.20.0"
     }
 }

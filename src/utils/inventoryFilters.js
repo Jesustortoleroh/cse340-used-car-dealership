@@ -8,12 +8,18 @@ const allowedSorts = new Set([
     'mileage_asc'
 ]);
 
+/** @typedef {Record<string, string | string[] | undefined>} InventoryQuery */
+
+/** @param {string} key */
 const invalidFilter = (key) => {
-    const error = new Error(`Invalid ${key} filter`);
-    error.status = 400;
-    return error;
+    return Object.assign(new Error(`Invalid ${key} filter`), { status: 400 });
 };
 
+/**
+ * @param {InventoryQuery} query
+ * @param {string} key
+ * @param {string} [fallback]
+ */
 const getString = (query, key, fallback = '') => {
     const value = query[key];
     if (value === undefined) {
@@ -25,6 +31,11 @@ const getString = (query, key, fallback = '') => {
     return value.trim();
 };
 
+/**
+ * @param {InventoryQuery} query
+ * @param {string} key
+ * @param {{ integer?: boolean }} [options]
+ */
 const getNumber = (query, key, { integer = false } = {}) => {
     const value = getString(query, key);
     if (!value) {
@@ -39,6 +50,7 @@ const getNumber = (query, key, { integer = false } = {}) => {
     return number;
 };
 
+/** @param {InventoryQuery} query */
 const parseInventoryFilters = (query) => {
     const search = getString(query, 'search').slice(0, 100);
     const categoryValue = getString(query, 'category');

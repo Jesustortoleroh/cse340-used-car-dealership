@@ -1,0 +1,186 @@
+name: QA
+
+on:
+    pull_request: {}
+    push:
+        branches: [main]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: qa-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    lint:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 20
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm lint
+
+    typecheck:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 20
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm typecheck
+
+    unit:
+        needs: [lint, typecheck]
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 20
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm run test:coverage:unit
+            - uses: actions/upload-artifact@v4
+              if: always()
+              with:
+                  name: coverage-unit
+                  path: coverage/
+                  if-no-files-found: ignore
+
+    component:
+        needs: [lint, typecheck]
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 20
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm run test:coverage:component
+            - uses: actions/upload-artifact@v4
+              if: always()
+              with:
+                  name: coverage-component
+                  path: coverage/
+                  if-no-files-found: ignore
+
+    integration:
+        needs: [unit, component]
+        runs-on: ubuntu-latest
+        services:
+            postgres:
+                image: postgres:16
+                env:
+                    POSTGRES_USER: postgres
+                    POSTGRES_PASSWORD: postgres
+                    POSTGRES_DB: dealership_test
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres -d dealership_test"
+                    --health-interval 10s
+                    --health-timeout 5s
+                    --health-retries 5
+        env:
+            NODE_ENV: test
+            PORT: 3000
+            DB_URL: postgresql://postgres:postgres@localhost:5432/dealership_test
+            TEST_DB_URL: postgresql://postgres:postgres@localhost:5432/dealership_test
+            SESSION_SECRET: test-only-session-secret-change-before-use-123
+            TEST_BASE_URL: http://127.0.0.1:3000
+        steps:
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 20
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - name: Start the app
+              shell: bash
+              run: |
+                  pnpm start > app.log 2>&1 &
+                  for attempt in $(seq 1 60); do
+                    if curl --fail --silent http://127.0.0.1:3000/login >/dev/null; then
+                      exit 0
+                    fi
+                    sleep 2
+                  done
+                  cat app.log
+                  exit 1
+            - run: pnpm test:integration
+            - uses: actions/upload-artifact@v4
+              if: failure()
+              with:
+                  name: integration-app-log
+                  path: app.log
+                  if-no-files-found: ignore
+
+    e2e:
+        needs: [integration]
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                shard: [1, 2]
+        services:
+            postgres:
+                image: postgres:16
+                env:
+                    POSTGRES_USER: postgres
+                    POSTGRES_PASSWORD: postgres
+                    POSTGRES_DB: dealership_test
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres -d dealership_test"
+                    --health-interval 10s
+                    --health-timeout 5s
+                    --health-retries 5
+        env:
+            NODE_ENV: test
+            PORT: 3000
+            DB_URL: postgresql://postgres:postgres@localhost:5432/dealership_test
+            TEST_DB_URL: postgresql://postgres:postgres@localhost:5432/dealership_test
+            SESSION_SECRET: test-only-session-secret-change-before-use-123
+            CI: true
+        steps:
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 20
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - uses: actions/cache@v4
+              with:
+                  path: ~/.cache/ms-playwright
+                  key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+            - run: pnpm exec playwright install --with-deps chromium
+            - id: e2e_fixture
+              name: Seed an isolated E2E account
+              run: pnpm test:seed:e2e
+            - name: Run Playwright shard ${{ matrix.shard }}/2
+              run: pnpm exec playwright test --shard=${{ matrix.shard }}/2
+              env:
+                  E2E_TEST_USER_EMAIL: ${{ steps.e2e_fixture.outputs.email }}
+                  E2E_TEST_USER_PASSWORD: ${{ steps.e2e_fixture.outputs.password }}
+            - uses: actions/upload-artifact@v4
+              if: always()
+              with:
+                  name: playwright-report-${{ matrix.shard }}
+                  path: |
+                      playwright-report/
+                      test-results/
+                  if-no-files-found: ignore

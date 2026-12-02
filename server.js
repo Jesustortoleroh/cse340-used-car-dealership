@@ -86,7 +86,7 @@ app.use(
         store: new pgSession({
             conObject: {
                 connectionString: env.DB_URL,
-                ssl: { require: true }
+                ssl: env.NODE_ENV === 'test' ? false : { require: true }
             },
             tableName: 'session',
             createTableIfMissing: true

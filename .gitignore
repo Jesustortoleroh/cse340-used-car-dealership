@@ -25,6 +25,9 @@ lib-cov
 # Coverage directory used by tools like istanbul
 coverage
 *.lcov
+playwright-report/
+test-results/
+blob-report/
 
 # nyc test coverage
 .nyc_output
@@ -72,6 +75,7 @@ web_modules/
 # dotenv environment variable files
 .env
 .env.*
+.env.e2e.local
 .env.example
 
 # parcel-bundler cache (https://parceljs.org/)
