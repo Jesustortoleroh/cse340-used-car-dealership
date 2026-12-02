@@ -68,15 +68,19 @@
                 <span></span>
             </div>
 
-            <a class="oauth-button oauth-button-google" href="/auth/google">
-                <span class="oauth-icon oauth-icon-google" aria-hidden="true">G</span>
-                <span>Continue with Google</span>
-            </a>
+            <% if (oauthProviders.google) { %>
+                <a class="oauth-button oauth-button-google" href="/auth/google">
+                    <span class="oauth-icon oauth-icon-google" aria-hidden="true">G</span>
+                    <span>Continue with Google</span>
+                </a>
+            <% } %>
 
-            <a class="oauth-button oauth-button-github" href="/auth/github">
-                <span class="oauth-icon oauth-icon-github" aria-hidden="true">GH</span>
-                <span>Continue with GitHub</span>
-            </a>
+            <% if (oauthProviders.github) { %>
+                <a class="oauth-button oauth-button-github" href="/auth/github">
+                    <span class="oauth-icon oauth-icon-github" aria-hidden="true">GH</span>
+                    <span>Continue with GitHub</span>
+                </a>
+            <% } %>
 
             <p class="oauth-note">
                 If a sign-in option is unavailable, its provider credentials may not be configured yet.

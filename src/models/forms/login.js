@@ -57,6 +57,10 @@ const findUserByEmailOnly = async (email) => {
  * @returns {Promise<boolean>} True if password matches, false otherwise
  */
 const verifyPassword = async (plainPassword, hashedPassword) => {
+    if (typeof hashedPassword !== 'string') {
+        return false;
+    }
+
     return await bcrypt.compare(plainPassword, hashedPassword);
 };
 

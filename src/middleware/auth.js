@@ -2,7 +2,7 @@
  * Authentication and Authorization Middleware
  * 
  * Provides middleware functions for:
- * - Requiring user authentication (requireLogin)
+ * - Requiring user authentication (ensureAuthenticated)
  * - Requiring specific roles (requireRole, requireEmployee, requireOwner)
  */
 
@@ -37,11 +37,13 @@ const checkUserSession = (req, res) => {
  * Middleware to require authentication for protected routes.
  * Redirects to login page if user is not authenticated.
  */
-const requireLogin = (req, res, next) => {
+const ensureAuthenticated = (req, res, next) => {
     if (checkUserSession(req, res)) {
         next();
     }
 };
+
+const requireLogin = ensureAuthenticated;
 
 /**
  * Middleware factory to require a specific role for route access.
@@ -106,6 +108,7 @@ const requireOwner = (req, res, next) => {
 };
 
 export { 
+    ensureAuthenticated,
     requireLogin, 
     requireRole, 
     requireEmployee, 

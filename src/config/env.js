@@ -14,7 +14,13 @@ const envSchema = z
         DB_URL: z.string().url(),
         TEST_DB_URL: z.string().url().optional(),
         SESSION_SECRET: z.string().min(32, 'Session secret must be at least 32 characters long'),
-        OAUTH_CALLBACK_BASE_URL: z.string().url().default('http://localhost:3000'),
+        APP_URL: z.preprocess(
+            (value) =>
+                value ??
+                process.env.OAUTH_CALLBACK_BASE_URL ??
+                'http://localhost:3000',
+            z.string().url()
+        ),
         GOOGLE_CLIENT_ID: optionalOAuthCredential,
         GOOGLE_CLIENT_SECRET: optionalOAuthCredential,
         GITHUB_CLIENT_ID: optionalOAuthCredential,
@@ -55,11 +61,11 @@ const envSchema = z
         if (
             oauthConfigured &&
             values.NODE_ENV === 'production' &&
-            new URL(values.OAUTH_CALLBACK_BASE_URL).protocol !== 'https:'
+            new URL(values.APP_URL).protocol !== 'https:'
         ) {
             context.addIssue({
                 code: 'custom',
-                path: ['OAUTH_CALLBACK_BASE_URL'],
+                path: ['APP_URL'],
                 message: 'OAuth callback base URL must use HTTPS in production'
             });
         }

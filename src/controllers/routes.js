@@ -14,7 +14,7 @@ import {
 } from './forms/socialAuth.js';
 import { processCreateReview, showEditReview, processUpdateReview, processDeleteReview } from '../controllers/reviews/reviews.js';
 import { showServiceRequests, showCreateRequestForm, processCreateRequest, processTestDriveRequest, showEditRequestForm, processUpdateRequest, processDeleteRequest } from '../controllers/serviceRequests/serviceRequests.js';
-import { requireLogin, requireEmployee, requireOwner } from '../middleware/auth.js';
+import { ensureAuthenticated, requireEmployee, requireOwner } from '../middleware/auth.js';
 import { contactValidation, registrationValidation, loginValidation, updateAccountValidation, reviewValidation, serviceRequestValidation, testDriveValidation, vehicleTrustDetailsValidation } from '../middleware/validation/forms.js';
 import { addFavoriteController, removeFavoriteController, favoritesListPage } from '../controllers/favorites/favorites.js';
 import { profilePage } from '../controllers/profile/profile.js';
@@ -105,7 +105,7 @@ router.get('/dealers/:dealerSlug', dealerDetailPage);
 // Vehicles
 // ============================================
 router.get('/vehicles', vehiclesPage);
-router.post('/vehicles/:slugId/test-drive', requireLogin, testDriveValidation, processTestDriveRequest);
+router.post('/vehicles/:slugId/test-drive', ensureAuthenticated, testDriveValidation, processTestDriveRequest);
 router.post('/vehicles/:slugId/inspection', requireEmployee, vehicleTrustDetailsValidation, processVehicleTrustDetails);
 router.get('/vehicles/:slugId', vehicleDetailPage);
 
@@ -134,8 +134,8 @@ router.post('/register', registrationValidation, processRegistration);
 // User Management (Protected: Owner Only)
 // ============================================
 router.get('/register/list', requireOwner, showAllUsers);
-router.get('/register/:id/edit', requireLogin, showEditAccountForm);
-router.post('/register/:id/edit', requireLogin, updateAccountValidation, processEditAccount);
+router.get('/register/:id/edit', ensureAuthenticated, showEditAccountForm);
+router.post('/register/:id/edit', ensureAuthenticated, updateAccountValidation, processEditAccount);
 router.post('/register/:id/delete', requireOwner, processDeleteAccount);
 
 // ============================================
@@ -152,38 +152,38 @@ router.get('/logout', processLogout);
 // ============================================
 // Dashboard (Protected)
 // ============================================
-router.get('/dashboard', requireLogin, showDashboard);
+router.get('/dashboard', ensureAuthenticated, showDashboard);
 
 // ============================================
 // Reviews (Protected)
 // ============================================
-router.post('/reviews/create', requireLogin, reviewValidation, processCreateReview);
-router.get('/reviews/:id/edit', requireLogin, showEditReview);
-router.post('/reviews/:id/edit', requireLogin, reviewValidation, processUpdateReview);
-router.post('/reviews/:id/delete', requireLogin, processDeleteReview);
+router.post('/reviews/create', ensureAuthenticated, reviewValidation, processCreateReview);
+router.get('/reviews/:id/edit', ensureAuthenticated, showEditReview);
+router.post('/reviews/:id/edit', ensureAuthenticated, reviewValidation, processUpdateReview);
+router.post('/reviews/:id/delete', ensureAuthenticated, processDeleteReview);
 
 // ============================================
 // Service Requests (Protected)
 // ============================================
-router.get('/service-requests', requireLogin, showServiceRequests);
-router.get('/service-requests/create', requireLogin, showCreateRequestForm);
-router.post('/service-requests/create', requireLogin, serviceRequestValidation, processCreateRequest);
-router.get('/service-requests/:id/edit', requireLogin, showEditRequestForm);
-router.post('/service-requests/:id/edit', requireLogin, processUpdateRequest);
-router.post('/service-requests/:id/delete', requireLogin, processDeleteRequest);
+router.get('/service-requests', ensureAuthenticated, showServiceRequests);
+router.get('/service-requests/create', ensureAuthenticated, showCreateRequestForm);
+router.post('/service-requests/create', ensureAuthenticated, serviceRequestValidation, processCreateRequest);
+router.get('/service-requests/:id/edit', ensureAuthenticated, showEditRequestForm);
+router.post('/service-requests/:id/edit', ensureAuthenticated, processUpdateRequest);
+router.post('/service-requests/:id/delete', ensureAuthenticated, processDeleteRequest);
 router.get('/service-requests/manage', requireEmployee, showServiceRequests);
 
 // ============================================
 // Favorites (Protected)
 // ============================================
-router.get('/favorites', requireLogin, favoritesListPage);
-router.post('/favorites/:vehicleId/add', requireLogin, addFavoriteController);
-router.post('/favorites/:vehicleId/remove', requireLogin, removeFavoriteController);
+router.get('/favorites', ensureAuthenticated, favoritesListPage);
+router.post('/favorites/:vehicleId/add', ensureAuthenticated, addFavoriteController);
+router.post('/favorites/:vehicleId/remove', ensureAuthenticated, removeFavoriteController);
 
 // ============================================
 // Profile (Protected)
 // ============================================
-router.get('/profile', requireLogin, profilePage);
+router.get('/profile', ensureAuthenticated, profilePage);
 
 // ============================================
 // Comparison (Public)
@@ -195,10 +195,10 @@ router.get('/compare/:vehicleId', getVehicleDetails);
 // ============================================
 // Notifications (Protected)
 // ============================================
-router.get('/notifications', requireLogin, showNotifications);
-router.get('/notifications/unread', requireLogin, getUnreadCountAjax);
-router.post('/notifications/:id/read', requireLogin, markAsReadController);
-router.post('/notifications/read-all', requireLogin, markAllAsReadController);
-router.post('/notifications/:id/delete', requireLogin, deleteNotificationController);
+router.get('/notifications', ensureAuthenticated, showNotifications);
+router.get('/notifications/unread', ensureAuthenticated, getUnreadCountAjax);
+router.post('/notifications/read-all', ensureAuthenticated, markAllAsReadController);
+router.post('/notifications/:id/delete', ensureAuthenticated, deleteNotificationController);
+router.post('/notifications/:id/read', ensureAuthenticated, markAsReadController);
 
 export default router;

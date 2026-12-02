@@ -46,8 +46,8 @@ CREATE TABLE users (
         CHECK (length(name) >= 2),
     email VARCHAR(255) UNIQUE NOT NULL 
         CHECK (email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'),
-    password VARCHAR(255) NOT NULL 
-        CHECK (length(password) >= 60),
+    password VARCHAR(255)
+        CHECK (password IS NULL OR length(password) >= 60),
     role_id INTEGER NOT NULL REFERENCES roles(id) ON DELETE RESTRICT,
     profile_image VARCHAR(255),
     avatar_style VARCHAR(50),

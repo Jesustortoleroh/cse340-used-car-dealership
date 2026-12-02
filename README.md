@@ -23,6 +23,7 @@ A full-stack, production-ready web application for a used car dealership. Built 
 ### 🔐 Authentication & Authorization
 
 - Secure registration and login using **Bcrypt** for password hashing.
+- **Google and GitHub OAuth** sign-in; identities are matched only by provider ID, never by email.
 - **Role-Based Access Control (RBAC)**: Customers, Employees, and Owners.
 - Persistent session management with PostgreSQL (`connect-pg-simple`).
 - **CSRF Protection** on all state-changing routes (POST/PUT/DELETE).
@@ -159,3 +160,29 @@ PostgreSQL services and uploads coverage and browser reports as artifacts.
     git clone https://github.com/jesustortoleroh/cse340-used-car-dealership.git
     cd cse340-used-car-dealership
     ```
+
+### OAuth setup (Google and GitHub)
+
+Copy `.env.example` to `.env`, set the PostgreSQL connection string, and create
+a session secret of at least 32 characters (for example,
+`node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`).
+Add the provider credentials from the Google and GitHub developer consoles:
+
+```dotenv
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+SESSION_SECRET=
+APP_URL=http://localhost:3000
+```
+
+Register `http://localhost:3000/auth/google/callback` and
+`http://localhost:3000/auth/github/callback` as the respective provider callback
+URLs. Set `APP_URL` to the public HTTPS origin in production. Keep `.env`
+private; `.env.example` contains placeholders only.
+
+OAuth accounts are matched only by provider and provider user ID. An email
+match never links an OAuth identity to an existing local account. OAuth-only
+accounts have no local password; users with an existing account must continue
+using that account's sign-in method.

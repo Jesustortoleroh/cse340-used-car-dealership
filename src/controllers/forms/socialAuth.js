@@ -35,6 +35,16 @@ const finishSocialLogin = (provider) => (req, res, next) => {
         return res.redirect('/login');
     }
 
+    if (typeof req.query.error === 'string') {
+        req.flash(
+            req.query.error === 'access_denied' ? 'info' : 'error',
+            req.query.error === 'access_denied'
+                ? 'Sign-in was canceled.'
+                : `Unable to sign in with ${providerName[provider]}.`
+        );
+        return res.redirect('/login');
+    }
+
     return passport.authenticate(provider, { session: false }, (error, user, info) => {
         if (error) {
             return next(error);
